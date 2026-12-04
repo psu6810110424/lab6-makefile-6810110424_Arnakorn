@@ -1,16 +1,42 @@
 name: CI/CD Pipeline
-on:
-  push:
-    branches: [ main ]
+
+on: [push]
+
 jobs:
-  build-and-deploy:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Run a one-line script
-        run: echo "Hello, world! Building project..."
-      - name: Run a multi-line script
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and Lint
         run: |
-          echo "Testing project..."
-          echo "Deploying project..."
+          make install
+          make lint
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and Test
+        run: |
+          make install
+          make test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Deploy status
+        run: echo "All lint and test checks passed! Ready to deploy."
