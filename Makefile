@@ -5,7 +5,7 @@ test:
 	python -m pytest -vv testpytest.py
 
 format:
-	black *.py
+	python -m black *.py
 
 lint:
 	pylint --disable=R,C testlint.py
